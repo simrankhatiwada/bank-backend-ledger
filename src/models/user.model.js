@@ -1,6 +1,7 @@
 const mongoose = require("mongoose")
+const bcrypt = require("bcryptjs") // used to hash password
 
-const userSchema = mongoose.Schema({
+const userSchema = new mongoose.Schema({
     email:{
         type: String,
         required: [ true, "Email is required for creating a user"],
@@ -24,6 +25,22 @@ const userSchema = mongoose.Schema({
 })
 
 
-userSchema.pre("save", async function(next){
-    
+userSchema.pre("save", async function(next){ // pre will save it in database    
+    if(!this.isModified("password")){ // will check if the password is modified or not
+        return next()
+    }
+
+    const hash = await bcrypt.hash(this.password, 10) // it will encrypt the password and store it in hash
+    this.password = hash // hashed password will be store in place of password
+
+    return next()
 })
+
+userSchema.methods.comparePassword = async function (password) {
+    return await bcrypt.compare(password, this.password) // it will compare if the password given is true with the password in database, it will return true or false
+}
+
+const userModel = mongoose.model("user", userSchema)
+
+module.exports = userModel
+
