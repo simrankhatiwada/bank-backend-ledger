@@ -1,5 +1,6 @@
 const userModel = require("../models/user.model")
 const jwt = require("jsonwebtoken")
+const emailService = require("../services/email.service")
 
 /**  
  *  - user register controller 
@@ -36,6 +37,8 @@ async function userRegisterController(req, res) { // in this controller we will 
         },
         token 
     })
+
+    await emailService.sendRegisterationEmail(user.email, user.name)
 
     // to set token on cookies we need a package cookie-parser 
 
