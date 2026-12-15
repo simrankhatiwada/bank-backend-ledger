@@ -13,12 +13,18 @@ async function authMiddleware(req, res, next){
 
     try{
         const decoded = jwt.verify(token, process.env.JWT_SECRET) // this will verify the token and decode it
-        req.userId = decoded.userId // this will set the userId in the request object so that we can use it in the next middleware or controller
-        next() // this will call the next middleware or controller
+        const user = await userModel.findById(decoded.userId) // this will find the user by id and exclude the password field
+        req.user = user
+        return next() // this will call the next middleware or controller
     }
     catch(err){
         return res.status(401).json({
             message: "Unauthorized access, token is invalid"
         })
     }
+}
+
+
+module.exports = {
+    authMiddleware
 }
